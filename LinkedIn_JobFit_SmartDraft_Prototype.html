@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LinkedIn – Job Fit + Smart Draft · Prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --li-blue: #0A66C2;
+    --li-blue-dark: #004182;
+    --li-blue-light: #EBF3FB;
+    --navy: #0A2342;
+    --mint: #02C39A;
+    --mint-light: #D9F5EE;
+    --amber: #F59E0B;
+    --amber-light: #FEF3C7;
+    --coral: #F96167;
+    --white: #FFFFFF;
+    --bg: #F3F2EF;
+    --card: #FFFFFF;
+    --border: #E0DFDC;
+    --text: #1B1F23;
+    --muted: #666666;
+    --subtle: #9CA3AF;
+    --font: 'DM Sans', system-ui, sans-serif;
+  }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── SCREENS ── */
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: block; }
+
+  /* ── TOPBAR ── */
+  .topbar {
+    background: white;
+    border-bottom: 1px solid var(--border);
+    padding: 0 16px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .topbar-logo {
+    background: var(--li-blue);
+    color: white;
+    font-size: 18px;
+    font-weight: 700;
+    width: 34px; height: 34px;
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    letter-spacing: -1px;
+    flex-shrink: 0;
+  }
+  .topbar-search {
+    flex: 1; max-width: 280px;
+    background: #EEF3F8;
+    border: 1px solid #BFD0E4;
+    border-radius: 4px;
+    padding: 6px 12px;
+    font-size: 13px;
+    color: var(--muted);
+    font-family: var(--font);
+    cursor: text;
+  }
+  .topbar-nav {
+    display: flex;
+    gap: 4px;
+    margin-left: auto;
+  }
+  .topbar-nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 6px 12px;
+    font-size: 11px;
+    color: var(--muted);
+    cursor: pointer;
+    border-radius: 4px;
+    gap: 2px;
+    border-bottom: 2px solid transparent;
+    transition: all 0.15s;
+  }
+  .topbar-nav-item:hover { color: var(--text); background: #F3F2EF; }
+  .topbar-nav-item.active { color: var(--text); border-bottom-color: var(--text); }
+  .topbar-nav-icon { font-size: 18px; }
+
+  /* ── STEP BREADCRUMB ── */
+  .breadcrumb {
+    background: white;
+    border-bottom: 1px solid var(--border);
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--muted);
+    overflow-x: auto;
+  }
+  .bc-step {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .bc-dot {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--subtle);
+    flex-shrink: 0;
+  }
+  .bc-dot.done { background: var(--mint); border-color: var(--mint); color: white; font-size: 10px; }
+  .bc-dot.active { background: var(--li-blue); border-color: var(--li-blue); color: white; }
+  .bc-label.active { color: var(--li-blue); font-weight: 500; }
+  .bc-label.done { color: var(--mint); }
+  .bc-arrow { color: var(--border); font-size: 14px; }
+
+  /* ── LAYOUT ── */
+  .page-layout {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 16px;
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 16px;
+  }
+  @media (max-width: 700px) {
+    .page-layout { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+  }
+  .main-col { display: flex; flex-direction: column; gap: 12px; }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+  }
+
+  /* ── JOB HEADER ── */
+  .job-header { display: flex; gap: 12px; }
+  .company-logo {
+    width: 56px; height: 56px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--li-blue-light);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; font-weight: 700; color: var(--li-blue);
+    flex-shrink: 0;
+  }
+  .job-title-text { font-size: 20px; font-weight: 600; color: var(--li-blue); line-height: 1.25; }
+  .job-company { font-size: 14px; color: var(--text); margin-top: 2px; }
+  .job-meta { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .job-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .tag {
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .tag.green { background: var(--mint-light); border-color: #9FE1CB; color: #0A6B55; }
+
+  /* ── FIT SCORE CARD ── */
+  .fit-card {
+    background: linear-gradient(135deg, #EBF3FB 0%, #D9F5EE 100%);
+    border: 1px solid #B5D4F4;
+    border-radius: 8px;
+    padding: 16px;
+  }
+  .fit-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--li-blue);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .fit-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--mint); }
+  .fit-row { display: flex; align-items: flex-end; gap: 16px; margin-bottom: 12px; }
+  .fit-number { font-size: 52px; font-weight: 300; color: #0C447C; line-height: 1; font-family: 'DM Serif Display', serif; }
+  .fit-bar-wrap { flex: 1; padding-bottom: 4px; }
+  .fit-bar-track { background: rgba(255,255,255,0.6); border-radius: 4px; height: 8px; overflow: hidden; margin-bottom: 5px; }
+  .fit-bar-fill { height: 100%; background: var(--mint); border-radius: 4px; width: 0; transition: width 1.2s cubic-bezier(0.4,0,0.2,1); }
+  .fit-label { font-size: 13px; color: #0A6B55; font-weight: 600; }
+  .fit-reasons { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+  .fit-reason {
+    font-size: 12px;
+    color: #0C447C;
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    line-height: 1.4;
+  }
+  .fit-reason-icon { flex-shrink: 0; margin-top: 1px; font-size: 11px; }
+  .fit-reason.warn .fit-reason-icon { color: var(--amber); }
+  .fit-reason.warn { color: #92400E; }
+  .fit-ai-note {
+    font-size: 10.5px;
+    color: var(--li-blue);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 10px;
+    opacity: 0.8;
+  }
+
+  /* ── BUTTONS ── */
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn-primary {
+    background: var(--li-blue);
+    color: white;
+    border: none;
+    border-radius: 20px;
+    padding: 9px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: var(--font);
+    transition: background 0.15s, transform 0.1s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-primary:hover { background: var(--li-blue-dark); }
+  .btn-primary:active { transform: scale(0.97); }
+  .btn-outline {
+    background: transparent;
+    color: var(--li-blue);
+    border: 1.5px solid var(--li-blue);
+    border-radius: 20px;
+    padding: 8px 18px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: var(--font);
+    transition: background 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .btn-outline:hover { background: var(--li-blue-light); }
+  .btn-ghost {
+    background: transparent;
+    color: var(--muted);
+    border: none;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: var(--font);
+    padding: 6px 10px;
+    border-radius: 4px;
+  }
+  .btn-ghost:hover { background: var(--bg); color: var(--text); }
+
+  /* ── JOB DESCRIPTION ── */
+  .section-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+  .desc-text { font-size: 13px; color: var(--muted); line-height: 1.65; }
+  .skill-wrap { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .skill-chip {
+    font-size: 11.5px;
+    padding: 4px 10px;
+    border-radius: 12px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .skill-chip.match { background: var(--mint-light); border-color: #9FE1CB; color: #0A6B55; }
+
+  /* ── SIDEBAR ── */
+  .sidebar { display: flex; flex-direction: column; gap: 12px; }
+  .sidebar-job {
+    display: flex;
+    gap: 8px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .sidebar-job:last-child { border-bottom: none; }
+  .sidebar-job:hover { opacity: 0.75; }
+  .sidebar-logo-sm {
+    width: 36px; height: 36px;
+    border-radius: 4px;
+    background: var(--li-blue-light);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; color: var(--li-blue);
+    flex-shrink: 0;
+  }
+  .sidebar-job-name { font-size: 12.5px; font-weight: 500; color: var(--text); line-height: 1.3; }
+  .sidebar-job-co { font-size: 11px; color: var(--muted); margin-top: 1px; }
+  .fit-badge {
+    margin-top: 3px;
+    display: inline-block;
+    font-size: 10px;
+    padding: 1px 7px;
+    border-radius: 9px;
+    font-weight: 600;
+  }
+  .fit-badge.high { background: var(--mint-light); color: #0A6B55; }
+  .fit-badge.med { background: var(--amber-light); color: #92400E; }
+  .profile-card { text-align: center; padding: 20px 16px; }
+  .profile-avatar {
+    width: 72px; height: 72px;
+    border-radius: 50%;
+    background: var(--li-blue);
+    margin: 0 auto 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; font-weight: 600; color: white;
+    border: 3px solid white;
+    box-shadow: 0 0 0 2px var(--li-blue);
+  }
+  .profile-name { font-size: 15px; font-weight: 600; color: var(--text); }
+  .profile-title { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .profile-stats { display: flex; justify-content: space-around; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+  .profile-stat-num { font-size: 16px; font-weight: 600; color: var(--li-blue); }
+  .profile-stat-lbl { font-size: 10px; color: var(--muted); }
+
+  /* ── SCREEN 2: Apply ── */
+  .apply-page {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .apply-job-banner {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 14px;
+  }
+  .apply-section-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .empty-message-box {
+    border: 1.5px dashed var(--border);
+    border-radius: 6px;
+    padding: 20px;
+    text-align: center;
+    color: var(--subtle);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  /* ── MODAL ── */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: white;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 480px;
+    overflow: hidden;
+    animation: slideUp 0.2s ease;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(16px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .modal-head {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .modal-title { font-size: 15px; font-weight: 600; }
+  .modal-close {
+    width: 28px; height: 28px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 50%;
+    border: none;
+    background: none;
+    font-size: 18px;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .modal-close:hover { background: var(--bg); }
+  .modal-body { padding: 16px; }
+  .modal-foot {
+    padding: 12px 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+  }
+  .ai-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10.5px;
+    padding: 3px 10px;
+    border-radius: 10px;
+    background: var(--li-blue-light);
+    color: var(--li-blue);
+    border: 1px solid #B5D4F4;
+    font-weight: 500;
+    margin-bottom: 10px;
+  }
+  .draft-textarea {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px;
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--text);
+    background: #FAFAFA;
+    resize: vertical;
+    min-height: 150px;
+    font-family: var(--font);
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .draft-textarea:focus { outline: none; border-color: var(--li-blue); background: white; }
+  .char-count { font-size: 11px; color: var(--subtle); text-align: right; margin-top: 4px; }
+  .loading-dots {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    padding: 32px 0;
+  }
+  .loading-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--li-blue);
+    animation: pulse 1.2s ease-in-out infinite;
+  }
+  .loading-dot:nth-child(2) { animation-delay: 0.2s; }
+  .loading-dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes pulse { 0%,80%,100%{opacity:0.15;transform:scale(0.8)} 40%{opacity:1;transform:scale(1)} }
+  .loading-text { text-align: center; font-size: 12px; color: var(--muted); margin-top: -16px; padding-bottom: 16px; }
+
+  /* ── SCREEN 3: Review ── */
+  .review-page {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .review-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    gap: 12px;
+  }
+  .review-row:last-child { border-bottom: none; }
+  .review-label { color: var(--muted); flex-shrink: 0; width: 90px; }
+  .review-value { color: var(--text); text-align: right; flex: 1; }
+  .review-message-box {
+    background: #FAFAFA;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px;
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.65;
+  }
+  .ai-note-small {
+    font-size: 10.5px;
+    color: var(--li-blue);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 6px;
+  }
+  .mini-fit {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--mint-light);
+    padding: 6px 10px;
+    border-radius: 6px;
+  }
+  .mini-fit-num { font-size: 20px; font-weight: 600; color: #0A6B55; font-family: 'DM Serif Display', serif; }
+  .mini-fit-lbl { font-size: 10px; color: #0A6B55; }
+
+  /* ── SCREEN 4: Success ── */
+  .success-page {
+    max-width: 500px;
+    margin: 40px auto;
+    padding: 16px;
+  }
+  .success-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px 24px;
+    text-align: center;
+  }
+  .success-icon {
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    background: var(--mint-light);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px;
+    margin: 0 auto 16px;
+    border: 2px solid #9FE1CB;
+  }
+  .success-title { font-size: 22px; font-weight: 600; color: var(--text); margin-bottom: 8px; font-family: 'DM Serif Display', serif; }
+  .success-sub { font-size: 13px; color: var(--muted); line-height: 1.6; max-width: 340px; margin: 0 auto; }
+  .metrics-row { display: flex; gap: 10px; justify-content: center; margin: 20px 0; }
+  .metric-box {
+    background: var(--bg);
+    border-radius: 8px;
+    padding: 12px 14px;
+    text-align: center;
+    border: 1px solid var(--border);
+    flex: 1;
+  }
+  .metric-number { font-size: 22px; font-weight: 600; color: var(--li-blue); font-family: 'DM Serif Display', serif; }
+  .metric-label { font-size: 10px; color: var(--muted); margin-top: 2px; }
+  .next-step-box {
+    background: var(--li-blue-light);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 12.5px;
+    color: #0C447C;
+    text-align: left;
+    margin-bottom: 20px;
+    line-height: 1.6;
+  }
+  .next-step-box strong { display: block; margin-bottom: 3px; font-weight: 600; }
+
+  /* ── FLOW PROGRESS BAR (top) ── */
+  .flow-bar {
+    background: white;
+    border-bottom: 1px solid var(--border);
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    gap: 0;
+  }
+  .flow-step {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+    font-size: 11px;
+    color: var(--subtle);
+  }
+  .flow-step.active { color: var(--li-blue); font-weight: 500; }
+  .flow-step.done { color: var(--mint); }
+  .flow-step-num {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  .flow-step.active .flow-step-num { background: var(--li-blue); border-color: var(--li-blue); color: white; }
+  .flow-step.done .flow-step-num { background: var(--mint); border-color: var(--mint); color: white; font-size: 10px; }
+  .flow-step-line { height: 1.5px; background: var(--border); flex: 1; margin: 0 4px; }
+  .flow-step-line.done { background: var(--mint); }
+  .flow-step-name { white-space: nowrap; }
+
+  /* ── DIVIDER ── */
+  hr { border: none; border-top: 1px solid var(--border); margin: 12px 0; }
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════════
+     SCREEN 1 — Job Detail + Fit Score
+════════════════════════════════════════════════════ -->
+<div id="s1" class="screen active">
+  <nav class="topbar">
+    <div class="topbar-logo">in</div>
+    <div class="topbar-search">Senior Product Manager, Bangalore…</div>
+    <nav class="topbar-nav">
+      <div class="topbar-nav-item"><span class="topbar-nav-icon">🏠</span>Home</div>
+      <div class="topbar-nav-item active"><span class="topbar-nav-icon">💼</span>Jobs</div>
+      <div class="topbar-nav-item"><span class="topbar-nav-icon">🌐</span>Network</div>
+      <div class="topbar-nav-item"><span class="topbar-nav-icon">✉️</span>Messages</div>
+    </nav>
+  </nav>
+
+  <div class="flow-bar">
+    <div class="flow-step active"><div class="flow-step-num">1</div><span class="flow-step-name">Browse & View Fit Score</span></div>
+    <div class="flow-step-line"></div>
+    <div class="flow-step"><div class="flow-step-num">2</div><span class="flow-step-name">Draft Message</span></div>
+    <div class="flow-step-line"></div>
+    <div class="flow-step"><div class="flow-step-num">3</div><span class="flow-step-name">Review</span></div>
+    <div class="flow-step-line"></div>
+    <div class="flow-step"><div class="flow-step-num">4</div><span class="flow-step-name">Submitted</span></div>
+  </div>
+
+  <div class="page-layout">
+    <div class="main-col">
+
+      <!-- Job Header -->
+      <div class="card">
+        <div class="job-header">
+          <div class="company-logo">G</div>
+          <div style="flex:1">
+            <div class="job-title-text">Senior Product Manager – Growth</div>
+            <div class="job-company">Google · Bangalore, Karnataka</div>
+            <div class="job-meta">Hybrid · Full-time · 3 days ago · 847 applicants</div>
+            <div class="job-tags">
+              <span class="tag">Product Strategy</span>
+              <span class="tag green">✓ Skills match</span>
+              <span class="tag">Senior Level</span>
+              <span class="tag">₹40–65 LPA</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI Fit Score Card -->
+      <div class="fit-card">
+        <div class="fit-header"><div class="fit-dot"></div>AI Job Fit Score</div>
+        <div class="fit-row">
+          <div class="fit-number" id="scoreNum">0</div>
+          <div class="fit-bar-wrap">
+            <div class="fit-bar-track"><div class="fit-bar-fill" id="scoreBar"></div></div>
+            <div class="fit-label">Strong Match</div>
+          </div>
+        </div>
+        <div class="fit-reasons">
+          <div class="fit-reason"><span class="fit-reason-icon" style="color:var(--mint)">✓</span> 5+ years PM experience aligns with role requirements</div>
+          <div class="fit-reason"><span class="fit-reason-icon" style="color:var(--mint)">✓</span> Product strategy &amp; cross-functional leadership skills match</div>
+          <div class="fit-reason"><span class="fit-reason-icon" style="color:var(--mint)">✓</span> Industry background fits Google's growth team context</div>
+          <div class="fit-reason warn"><span class="fit-reason-icon">⚠</span> SQL / data skills listed as preferred — consider adding to profile</div>
+        </div>
+        <div class="btn-row">
+          <button class="btn-primary" onclick="goTo('s2')">Easy Apply</button>
+          <button class="btn-outline" onclick="goTo('s2')">✦ Draft Application Message</button>
+        </div>
+        <div class="fit-ai-note">✦ AI-generated · based on your LinkedIn profile</div>
+      </div>
+
+      <!-- Job Description -->
+      <div class="card">
+        <div class="section-title">About this role</div>
+        <div class="desc-text">Drive growth for Google's suite of productivity products across emerging markets. You'll lead a team of 4–6 PMs to define and execute the product roadmap, working closely with Engineering, Design, and Data Science to ship features that move key retention and acquisition metrics.</div>
+        <ul style="padding-left:18px;margin-top:10px;" class="desc-text">
+          <li style="margin-bottom:5px;">Define product vision aligned with long-term business goals</li>
+          <li style="margin-bottom:5px;">Drive user acquisition and retention through data-driven decisions</li>
+          <li style="margin-bottom:5px;">Partner cross-functionally with eng, design, and data science</li>
+        </ul>
+        <hr>
+        <div class="section-title">Skills match</div>
+        <div class="skill-wrap">
+          <span class="skill-chip match">Product Strategy</span>
+          <span class="skill-chip match">Roadmapping</span>
+          <span class="skill-chip match">Cross-functional leadership</span>
+          <span class="skill-chip match">A/B Testing</span>
+          <span class="skill-chip">SQL</span>
+          <span class="skill-chip">Growth metrics</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div class="card profile-card">
+        <div class="profile-avatar">NC</div>
+        <div class="profile-name">Nagendra C.</div>
+        <div class="profile-title">Senior PM · 6 yrs experience</div>
+        <div class="profile-stats">
+          <div><div class="profile-stat-num">4/6</div><div class="profile-stat-lbl">Skills matched</div></div>
+          <div><div class="profile-stat-num">85</div><div class="profile-stat-lbl">Fit score</div></div>
+          <div><div class="profile-stat-num">12</div><div class="profile-stat-lbl">Applications</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-title" style="font-size:13px">More jobs for you</div>
+        <div class="sidebar-job" onclick="goTo('s2')">
+          <div class="sidebar-logo-sm">M</div>
+          <div>
+            <div class="sidebar-job-name">PM – Payments</div>
+            <div class="sidebar-job-co">Meta · Mumbai</div>
+            <span class="fit-badge high">82 fit</span>
+          </div>
+        </div>
+        <div class="sidebar-job" onclick="goTo('s2')">
+          <div class="sidebar-logo-sm">F</div>
+          <div>
+            <div class="sidebar-job-name">Senior PM – B2B</div>
+            <div class="sidebar-job-co">Flipkart · Bangalore</div>
+            <span class="fit-badge high">79 fit</span>
+          </div>
+        </div>
+        <div class="sidebar-job" onclick="goTo('s2')">
+          <div class="sidebar-logo-sm">S</div>
+          <div>
+            <div class="sidebar-job-name">Product Manager</div>
+            <div class="sidebar-job-co">Swiggy · Remote</div>
+            <span class="fit-badge med">61 fit</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════
+     SCREEN 2 — Easy Apply + Draft Message
+════════════════════════════════════════════════════ -->
+<div id="s2" class="screen">
+  <nav class="topbar">
+    <div class="topbar-logo">in</div>
+    <div style="flex:1;font-size:13px;color:var(--muted)">Google · Senior Product Manager – Growth</div>
+    <button class="btn-ghost" onclick="goTo('s1')">← Back</button>
+  </nav>
+
+  <div class="flow-bar">
+    <div class="flow-step done"><div class="flow-step-num">✓</div><span class="flow-step-name">Viewed Fit Score</span></div>
+    <div class="flow-step-line done"></div>
+    <div class="flow-step active"><div class="flow-step-num">2</div><span class="flow-step-name">Draft Message</span></div>
+    <div class="flow-step-line"></div>
+    <div class="flow-step"><div class="flow-step-num">3</div><span class="flow-step-name">Review</span></div>
+    <div class="flow-step-line"></div>
+    <div class="flow-step"><div class="flow-step-num">4</div><span class="flow-step-name">Submitted</span></div>
+  </div>
+
+  <div class="apply-page">
+    <div class="card apply-job-banner">
+      <div class="company-logo" style="width:44px;height:44px;font-size:17px;">G</div>
+      <div style="flex:1">
+        <div style="font-size:15px;font-weight:600;color:var(--text)">Senior PM – Growth</div>
+        <div style="font-size:12px;color:var(--muted)">Google · Bangalore · Hybrid</div>
+      </div>
+      <div class="mini-fit">
+        <div>
+          <div class="mini-fit-num">85</div>
+          <div class="mini-fit-lbl">fit score</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="apply-section-label">Contact info</div>
+      <div class="review-row">
+        <span class="review-label">Name</span>
+        <span class="review-value">Nagendra C.</span>
+      </div>
+      <div class="review-row">
+        <span class="review-label">Email</span>
+        <span class="review-value">nagendra@gmail.com</span>
+      </div>
+      <div class="review-row">
+        <span class="review-label">Phone</span>
+        <span class="review-value">+91 98XXX XXXXX</span>
+      </div>
+      <div class="review-row" style="border:none">
+        <span class="review-label">Resume</span>
+        <span class="review-value" style="color:var(--li-blue)">Nagendra_Resume_2026.pdf ✓</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="apply-section-label">Application message</div>
+      <div class="empty-message-box" id="emptyMsg">
+        No message added yet.<br>
+        <span style="color:var(--subtle);font-size:12px">Personalised messages get 3× more recruiter responses.</span>
+        <br><br>
+        <button class="btn-primary" style="margin:0 auto;font-size:13px;padding:8px 18px;" onclick="openDraftModal()">✦ Draft with AI</button>
+      </div>
+      <div id="draftPreview" style="display:none">
+        <div class="ai-badge">✦ AI-generated · edit as needed</div>
+        <textarea class="draft-textarea" id="draftPreviewText" rows="6"></textarea>
+        <div style="display:flex;gap:8px;margin-top:8px;align-items:center;">
+          <button class="btn-ghost" style="font-size:12px;" onclick="openDraftModal()">✎ Re-draft</button>
+          <span style="font-size:11px;color:var(--subtle);margin-left:auto;" id="previewCharCount">0 chars</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:8px;">
+      <button class="btn-primary" style="flex:1;justify-content:center;" onclick="handleApplyNext()">Review Application →</button>
+      <button class="btn-ghost" onclick="goTo('s1')">← Back</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════
+     SCREEN 3 — Review & Submit
+════════════════════════════════════════════════════ -->
+<div id="s3" class="screen">
+  <nav class="topbar">
+    <div class="topbar-logo">in</div>
+    <div style="flex:1;font-size:13px;color:var(--muted)">Review your application</div>
+    <button class="btn-ghost" onclick="goTo('s2')">← Edit</button>
+  </nav>
+
+  <div class="flow-bar">
+    <div class="flow-step done"><div class="flow-step-num">✓</div><span class="flow-step-name">Viewed Fit Score</span></div>
+    <div class="flow-step-line done"></div>
+    <div class="flow-step done"><div class="flow-step-num">✓</div><span class="flow-step-name">Drafted Message</span></div>
+    <div class="flow-step-line done"></div>
+    <div class="flow-step active"><div class="flow-step-num">3</div><span class="flow-step-name">Review</span></div>
+    <div class="flow-step-line"></div>
+    <div class="flow-step"><div class="flow-step-num">4</div><span class="flow-step-name">Submitted</span></div>
+  </div>
+
+  <div class="review-page">
+    <div class="card">
+      <div class="apply-job-banner" style="padding:0 0 14px">
+        <div class="company-logo" style="width:44px;height:44px;font-size:17px;">G</div>
+        <div style="flex:1">
+          <div style="font-size:15px;font-weight:600;">Senior PM – Growth</div>
+          <div style="font-size:12px;color:var(--muted)">Google · Bangalore · Hybrid</div>
+        </div>
+        <div class="mini-fit">
+          <div><div class="mini-fit-num">85</div><div class="mini-fit-lbl">fit score</div></div>
+        </div>
+      </div>
+      <hr>
+      <div class="review-row"><span class="review-label">Name</span><span class="review-value">Nagendra C.</span></div>
+      <div class="review-row"><span class="review-label">Email</span><span class="review-value">nagendra@gmail.com</span></div>
+      <div class="review-row"><span class="review-label">Resume</span><span class="review-value" style="color:var(--li-blue)">Nagendra_Resume_2026.pdf</span></div>
+    </div>
+
+    <div class="card">
+      <div class="apply-section-label">Your message</div>
+      <div class="review-message-box" id="reviewMsg">Loading draft...</div>
+      <div class="ai-note-small">✦ AI-drafted · edited by you</div>
+      <button class="btn-ghost" style="margin-top:8px;font-size:12px;padding:6px 0;" onclick="goTo('s2')">← Edit message</button>
+    </div>
+
+    <button class="btn-primary" style="width:100%;justify-content:center;padding:13px;" onclick="goTo('s4')">Submit Application →</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════
+     SCREEN 4 — Success
+════════════════════════════════════════════════════ -->
+<div id="s4" class="screen">
+  <nav class="topbar">
+    <div class="topbar-logo">in</div>
+    <div style="flex:1;font-size:13px;color:var(--muted)">Application submitted</div>
+  </nav>
+
+  <div class="flow-bar">
+    <div class="flow-step done"><div class="flow-step-num">✓</div><span class="flow-step-name">Viewed Fit Score</span></div>
+    <div class="flow-step-line done"></div>
+    <div class="flow-step done"><div class="flow-step-num">✓</div><span class="flow-step-name">Drafted Message</span></div>
+    <div class="flow-step-line done"></div>
+    <div class="flow-step done"><div class="flow-step-num">✓</div><span class="flow-step-name">Reviewed</span></div>
+    <div class="flow-step-line done"></div>
+    <div class="flow-step done"><div class="flow-step-num">✓</div><span class="flow-step-name">Submitted!</span></div>
+  </div>
+
+  <div class="success-page">
+    <div class="success-card">
+      <div class="success-icon">✓</div>
+      <div class="success-title">Application submitted!</div>
+      <div class="success-sub">Your tailored application was sent to Google's recruiting team. You'll be notified when they respond.</div>
+      <div class="metrics-row">
+        <div class="metric-box">
+          <div class="metric-number">85</div>
+          <div class="metric-label">Fit score</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-number">3×</div>
+          <div class="metric-label">Higher response</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-number">&lt;2 min</div>
+          <div class="metric-label">Time to apply</div>
+        </div>
+      </div>
+      <div class="next-step-box">
+        <strong>💡 Improve your fit score</strong>
+        Add SQL to your skills section to increase match score for similar roles from 85 → 91.
+      </div>
+      <button class="btn-primary" onclick="goTo('s1')" style="margin:0 auto;">← Browse more jobs</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════
+     MODAL — Smart Draft
+════════════════════════════════════════════════════ -->
+<div class="modal-backdrop" id="draftModal" onclick="handleBackdropClick(event)">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">✦ Smart Draft</div>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div id="loadingState">
+        <div class="loading-dots">
+          <div class="loading-dot"></div>
+          <div class="loading-dot"></div>
+          <div class="loading-dot"></div>
+        </div>
+        <div class="loading-text">Generating your personalised draft…</div>
+      </div>
+      <div id="draftState" style="display:none">
+        <div class="ai-badge">✦ AI-generated · edit as needed</div>
+        <textarea class="draft-textarea" id="draftBox" oninput="updateChar()"></textarea>
+        <div class="char-count" id="charCount">0 / 500</div>
+      </div>
+    </div>
+    <div class="modal-foot" id="modalFoot" style="display:none">
+      <button class="btn-ghost" onclick="regenerate()">↺ Regenerate</button>
+      <button class="btn-outline" onclick="closeModal()">Discard</button>
+      <button class="btn-primary" onclick="useDraft()">Use this draft →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const DRAFT_1 = `Hi [Recruiter Name],
+
+I'm excited to apply for the Senior PM – Growth role at Google. With 6 years of product experience driving user growth and cross-functional roadmaps, I've led initiatives that increased retention by 18% at my current organisation.
+
+I'd love to bring that focus to Google's growth team. Happy to connect and share more context.
+
+Best regards,
+Nagendra C.`;
+
+  const DRAFT_2 = `Hi there,
+
+I've been following Google's growth work closely and the Senior PM – Growth role is a strong fit with my background. I've spent 6 years scaling 0→1 products and collaborating with data and engineering teams to move key metrics.
+
+Would love the opportunity to discuss further.
+
+Warm regards,
+Nagendra`;
+
+  let currentDraft = DRAFT_1;
+  let draftUsed = false;
+  let regenerateCount = 0;
+
+  function goTo(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0, 0);
+    if (id === 's1') animateScore();
+    if (id === 's3') {
+      const msg = draftUsed ? currentDraft : "No message provided.";
+      document.getElementById('reviewMsg').textContent = msg;
+    }
+  }
+
+  function animateScore() {
+    let n = 0;
+    const target = 85;
+    const bar = document.getElementById('scoreBar');
+    const num = document.getElementById('scoreNum');
+    if (!bar || !num) return;
+    bar.style.width = '0%';
+    num.textContent = '0';
+    setTimeout(() => {
+      const iv = setInterval(() => {
+        n += 2;
+        if (n >= target) { n = target; clearInterval(iv); }
+        num.textContent = n;
+        bar.style.width = n + '%';
+      }, 14);
+    }, 400);
+  }
+
+  function openDraftModal() {
+    document.getElementById('draftModal').classList.add('open');
+    document.getElementById('loadingState').style.display = 'block';
+    document.getElementById('draftState').style.display = 'none';
+    document.getElementById('modalFoot').style.display = 'none';
+    setTimeout(() => {
+      document.getElementById('loadingState').style.display = 'none';
+      document.getElementById('draftState').style.display = 'block';
+      document.getElementById('modalFoot').style.display = 'flex';
+      document.getElementById('draftBox').value = currentDraft;
+      updateChar();
+    }, 1800);
+  }
+
+  function closeModal() {
+    document.getElementById('draftModal').classList.remove('open');
+  }
+
+  function handleBackdropClick(e) {
+    if (e.target === document.getElementById('draftModal')) closeModal();
+  }
+
+  function regenerate() {
+    document.getElementById('draftState').style.display = 'none';
+    document.getElementById('modalFoot').style.display = 'none';
+    document.getElementById('loadingState').style.display = 'block';
+    regenerateCount++;
+    currentDraft = regenerateCount % 2 === 1 ? DRAFT_2 : DRAFT_1;
+    setTimeout(() => {
+      document.getElementById('loadingState').style.display = 'none';
+      document.getElementById('draftState').style.display = 'block';
+      document.getElementById('modalFoot').style.display = 'flex';
+      document.getElementById('draftBox').value = currentDraft;
+      updateChar();
+    }, 1500);
+  }
+
+  function useDraft() {
+    currentDraft = document.getElementById('draftBox').value;
+    draftUsed = true;
+    document.getElementById('emptyMsg').style.display = 'none';
+    document.getElementById('draftPreview').style.display = 'block';
+    document.getElementById('draftPreviewText').value = currentDraft;
+    document.getElementById('previewCharCount').textContent = currentDraft.length + ' chars';
+    closeModal();
+  }
+
+  function updateChar() {
+    const v = document.getElementById('draftBox').value;
+    document.getElementById('charCount').textContent = v.length + ' / 500';
+  }
+
+  function handleApplyNext() {
+    if (draftUsed) {
+      currentDraft = document.getElementById('draftPreviewText').value;
+    }
+    goTo('s3');
+  }
+
+  // init
+  animateScore();
+</script>
+</body>
+</html>
